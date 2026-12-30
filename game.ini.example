@@ -1,0 +1,7 @@
+[paths]
+; the folder that holds disc_en, work and ext
+root=C:\path\to\2nd-super-robot-wars-og-pc-port
+
+[video]
+; 1 starts in fullscreen; F11 or Alt+Enter switches while playing
+fullscreen=0
