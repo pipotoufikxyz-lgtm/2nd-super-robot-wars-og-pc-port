@@ -2,9 +2,35 @@
 
 A native Windows version of 2nd Super Robot Wars Original Generation (PS3, 2012, BLJS10133), playable in English. The PS3 program is recompiled to PC code with [ps3recomp](https://github.com/sp00nznet/ps3recomp) and drawn with Direct3D 12. It does not run in an emulator.
 
-**This repository holds source code only.** No game files, game code, firmware, keys or ready-made .exe. You need your own legally dumped copy of the game and have to build the port yourself.
+**You need your own copy of the game.** The launcher builds the PC version from it, on your PC. No game files, game code, firmware or keys are in this repository or in the download.
 
 This is an unofficial fan project, not connected to Bandai Namco, Banpresto, B.B. Studio or Sony.
+
+![Battle in the PC version](docs/battle-1.jpg)
+
+| | |
+|---|---|
+| ![Title screen](docs/title.jpg) | ![Story scene in English](docs/story.jpg) |
+| ![Map](docs/map.jpg) | ![Unit page](docs/unit.jpg) |
+
+## Play
+
+1. Download **OG2 Launcher.exe** from the [latest release](https://github.com/pipotoufikxyz-lgtm/2nd-super-robot-wars-og-pc-port/releases/latest).
+2. Choose your game copy: the folder that contains `PS3_GAME`, or an `.iso`.
+3. Wait for setup to finish, then press Play.
+
+![The launcher during setup](docs/launcher-setup.png)
+
+The launcher gets its tools, puts in the English text, builds the PC program and removes the tools again. @@TIME@@ You can pause it or close it at any time, and it continues where it stopped.
+
+Good to know:
+
+- Your game copy is only read, never changed. It must be a decrypted, unmodified dump of disc BLJS10133, like the ones RPCS3 plays.
+- Everything goes into one folder, `Games\OG2-PC` unless you choose another. To uninstall, delete it.
+- @@SPACE@@
+- No administrator rights are needed. The tools come from their official sources and are checked before use: a C++ compiler, Microsoft's C++ and Windows build files, CMake, Ninja, Python, RPCS3 and the translation.
+- RPCS3 is used only to open the game program and the PS3 system software on your disc. The game itself runs without it.
+- The launcher is not signed, so Windows may show a warning the first time.
 
 ## Upgrades
 
@@ -47,46 +73,24 @@ X confirms and Z goes back, because the game uses the Japanese button layout. On
 
 ## Requirements
 
-- 64-bit Windows, a Direct3D 12 graphics card and a processor with AVX2
-- Your own copy of BLJS10133, dumped and decrypted by you
-- About 7.4 GB for the installed data and cache, on top of the game files
-- To build: Visual Studio 2022 Build Tools, LLVM (clang-cl), CMake, Ninja, Python 3 and the FFmpeg 9.0 headers
+- 64-bit Windows 10 or 11, a Direct3D 12 graphics card and a processor with AVX2
+- Your own copy of BLJS10133
+- An internet connection for setup
 
-## Building
+## Building by hand
 
-This is a developer build, not a one-click installer.
+The launcher runs [port/setup/setup.py](port/setup/setup.py), which also works without it:
 
-1. Lay out your files next to `port`. Git ignores all of these folders.
+```
+python port\setup\setup.py --game D:\Dumps\BLJS10133 --base D:\Games\OG2-PC --keep
+```
 
-   ```
-   disc\                           your decrypted game disc (disc\PS3_GAME\...)
-   disc_en\                        the same with the translated files
-   work\EBOOT.elf                  the decrypted game program
-   work\en\EBOOT_en.elf            the translated program
-   ext\rpcs3\                      avcodec-63.dll and avutil-61.dll from RPCS3
-   ext\rpcs3\portable\dev_flash\   PS3 firmware files, installed by RPCS3
-   ```
-
-2. Make the English files with [og2-translation](https://github.com/srwogs2ndeng/og2-translation). Its `apply.py --eboot-elf` patches the program.
-3. Generate the C++ code from your files. This writes only to folders that Git ignores.
-
-   ```
-   python port\game\prepare.py
-   ```
-
-4. Build. This makes `srwog2.exe` and `Play.exe` in `port\game\build`. `FFMPEG_INCLUDE_DIR` is the folder with the FFmpeg headers.
-
-   ```
-   set FFMPEG_INCLUDE_DIR=C:\path\to\ffmpeg-headers
-   port\game\build.cmd
-   ```
-
-5. Put both programs in a folder called `play`, copy `game.ini.example` there as `game.ini`, set `root=` and start `Play.exe`. Saves go to `play\data`.
-
-Checked on 31 December 2026: in a fresh clone, `prepare.py` generated exactly the code the tested game was built from (337 files). A full build of this source compiled, and the game started, began its first-time install and ran for a minute without errors. That was one Windows PC with the tools already installed.
+`--keep` leaves the tools and build files in place, for working on the port. The steps one by one, for a PC with Visual Studio 2022 Build Tools and LLVM, are in [port/NOTES.md](port/NOTES.md). `python launcher\build.py` builds the launcher itself with the C# compiler that is part of Windows.
 
 ## What is in here
 
+- `launcher`: the launcher
+- `port/setup`: the setup steps the launcher runs
 - `port/game`: this game's own code, launcher and build files
 - `port/ps3recomp`: the toolkit with this port's fixes, based on upstream commit `e85647a`
 - `port/*.py`: scripts for hidden test runs, frame times and sound checks
@@ -99,4 +103,4 @@ Checked on 31 December 2026: in a fresh clone, `prepare.py` generated exactly th
 - SPU queue code adapted from Yakuza-Kenzan-Recomp (MIT, Ned Heller / sp00nznet) and dod3-recomp (MIT, soyjxck and contributors)
 - [RPCS3](https://rpcs3.net), used as the reference for correct behaviour
 
-The code is under the [MIT licence](LICENSE). Libraries in `port/ps3recomp/third_party` keep their own licences. The game and its characters belong to their owners.
+The code is under the [MIT licence](LICENSE). Libraries in `port/ps3recomp/third_party` and the FFmpeg headers in `port/ffmpeg-headers` (LGPL 2.1) keep their own licences. The game and its characters belong to their owners.

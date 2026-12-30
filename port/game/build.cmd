@@ -1,8 +1,8 @@
 @echo off
 rem Configure and build (release, clang-cl, ninja). Needs the lifted sources, see ..\..\README.md.
-rem Set FFMPEG_INCLUDE_DIR to a folder with the FFmpeg headers (libavcodec\, libavutil\). JOBS: parallel jobs, 12 by default.
+rem FFMPEG_INCLUDE_DIR: FFmpeg headers, ..\ffmpeg-headers by default. JOBS: parallel jobs, 12 by default.
 setlocal
-if not defined FFMPEG_INCLUDE_DIR (echo FFMPEG_INCLUDE_DIR is not set. & exit /b 1)
+if not defined FFMPEG_INCLUDE_DIR set FFMPEG_INCLUDE_DIR=%~dp0..\ffmpeg-headers
 if not defined JOBS set JOBS=12
 set VSWHERE="%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
 for /f "usebackq delims=" %%i in (`%VSWHERE% -latest -products * -property installationPath`) do set VS=%%i

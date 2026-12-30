@@ -1,0 +1,131 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Background="#F4F3EE" TextElement.FontFamily="Bahnschrift, Segoe UI" TextElement.FontSize="15" TextElement.Foreground="#17181A"
+      UseLayoutRounding="True" SnapsToDevicePixels="True" AllowDrop="True" x:Name="Root">
+  <Grid.Resources>
+    <SolidColorBrush x:Key="Ink" Color="#17181A"/>
+    <SolidColorBrush x:Key="Second" Color="#4F5055"/>
+    <SolidColorBrush x:Key="Muted" Color="#6A6B70"/>
+    <SolidColorBrush x:Key="Line" Color="#2417181A"/>
+    <SolidColorBrush x:Key="Red" Color="#C4161C"/>
+    <SolidColorBrush x:Key="Paper" Color="#F4F3EE"/>
+
+    <Style x:Key="Focus"><Setter Property="Control.Template"><Setter.Value><ControlTemplate>
+      <Rectangle Margin="-3" Stroke="#17181A" StrokeThickness="2" RadiusX="5" RadiusY="5"/></ControlTemplate></Setter.Value></Setter></Style>
+
+    <Style x:Key="Main" TargetType="Button">
+      <Setter Property="Height" Value="44"/><Setter Property="Padding" Value="20,0"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Background" Value="{StaticResource Red}"/><Setter Property="Foreground" Value="White"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Red}"/><Setter Property="FontSize" Value="16"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#A81016"/><Setter TargetName="B" Property="BorderBrush" Value="#A81016"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Background" Value="#8E0C11"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Plain" TargetType="Button" BasedOn="{StaticResource Main}">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{StaticResource Ink}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Ink}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="B" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="#1217181A"/></Trigger>
+          <Trigger Property="IsPressed" Value="True"><Setter TargetName="B" Property="Background" Value="#2417181A"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Text" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/><Setter Property="Foreground" Value="{StaticResource Ink}"/><Setter Property="FontSize" Value="14"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border Background="Transparent" Padding="0,4"><Border x:Name="U" BorderBrush="#6617181A" BorderThickness="0,0,0,1" Padding="0,0,0,1">
+          <ContentPresenter/></Border></Border>
+        <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="U" Property="BorderBrush" Value="#C4161C"/><Setter Property="Foreground" Value="#C4161C"/></Trigger></ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Key" TargetType="Border">
+      <Setter Property="BorderBrush" Value="{StaticResource Ink}"/><Setter Property="BorderThickness" Value="1,1,1,2"/><Setter Property="CornerRadius" Value="3"/>
+      <Setter Property="MinWidth" Value="28"/><Setter Property="Height" Value="28"/><Setter Property="Padding" Value="8,0"/><Setter Property="HorizontalAlignment" Value="Left"/>
+    </Style>
+  </Grid.Resources>
+
+  <!-- the sheet's header line, on every page -->
+  <Grid x:Name="Head" Height="56" VerticalAlignment="Top" Margin="48,0">
+    <TextBlock Text="2nd Super Robot Wars OG" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    <TextBlock x:Name="HeadRight" Text="PC version" Foreground="{StaticResource Second}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+    <Rectangle Height="1" Fill="{StaticResource Ink}" VerticalAlignment="Bottom"/>
+  </Grid>
+
+  <Canvas x:Name="DiscHost" Width="440" Height="440" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,44,32" IsHitTestVisible="False"/>
+
+  <!-- 1: choose -->
+  <Grid x:Name="Choose" Margin="48,104,0,40" Width="424" HorizontalAlignment="Left">
+    <StackPanel VerticalAlignment="Top">
+      <TextBlock Text="Choose your game copy" FontSize="34" FontWeight="Light"/>
+      <TextBlock TextWrapping="Wrap" LineHeight="22" Margin="0,12,0,0" Foreground="{StaticResource Second}"
+        Text="Pick the folder that contains PS3_GAME, or an .iso of the disc. You can also drop it on this window. Everything after that runs by itself."/>
+      <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
+        <Button x:Name="PickFolder" Style="{StaticResource Main}" Content="Choose folder"/>
+        <Button x:Name="PickIso" Style="{StaticResource Plain}" Content="Choose .iso" Margin="12,0,0,0"/>
+      </StackPanel>
+      <TextBlock x:Name="ChooseError" Visibility="Collapsed" TextWrapping="Wrap" LineHeight="22" Margin="0,20,0,0" Foreground="{StaticResource Red}"/>
+    </StackPanel>
+    <StackPanel VerticalAlignment="Bottom">
+      <Rectangle Height="1" Fill="{StaticResource Line}" Margin="0,0,0,12"/>
+      <DockPanel LastChildFill="True">
+        <Button x:Name="ChangeBase" DockPanel.Dock="Right" Style="{StaticResource Text}" Content="Change" VerticalAlignment="Center"/>
+        <StackPanel>
+          <TextBlock x:Name="BaseText" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="SpaceText" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,4,0,0"/>
+        </StackPanel>
+      </DockPanel>
+      <TextBlock TextWrapping="Wrap" FontSize="13" LineHeight="19" Margin="0,16,0,0" Foreground="{StaticResource Muted}">
+        Setup downloads the build tools, about 700 MB. Some come from Microsoft. By choosing your game you accept
+        <Hyperlink x:Name="Licence" Foreground="{StaticResource Ink}">Microsoft's licence</Hyperlink>.</TextBlock>
+    </StackPanel>
+  </Grid>
+
+  <!-- 2: set up -->
+  <Grid x:Name="Setup" Margin="48,104,0,40" Width="424" HorizontalAlignment="Left" Visibility="Collapsed">
+    <StackPanel VerticalAlignment="Top">
+      <TextBlock x:Name="SetupTitle" Text="Building the game" FontSize="34" FontWeight="Light"/>
+      <TextBlock x:Name="SetupText" TextWrapping="Wrap" LineHeight="22" Margin="0,12,0,0" MinHeight="44" Foreground="{StaticResource Second}"/>
+      <StackPanel x:Name="Steps" Margin="0,20,0,0"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+      <Button x:Name="Resume" Style="{StaticResource Main}" Content="Continue" Visibility="Collapsed" Margin="0,0,20,0"/>
+      <Button x:Name="Pause" Style="{StaticResource Plain}" Content="Pause" Margin="0,0,20,0"/>
+      <Button x:Name="Restart" Style="{StaticResource Text}" Content="Choose another copy" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,20,0"/>
+      <Button x:Name="OpenLog" Style="{StaticResource Text}" Content="Open log" VerticalAlignment="Center"/>
+    </StackPanel>
+  </Grid>
+
+  <!-- 3: play -->
+  <Grid x:Name="PlayPage" Visibility="Collapsed">
+    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="112"/></Grid.RowDefinitions>
+    <Border x:Name="Art" Background="#17181A"/>
+    <Grid x:Name="Controls" Visibility="Collapsed" Background="{StaticResource Paper}">
+      <TextBlock Text="Keyboard" FontSize="34" FontWeight="Light" Margin="48,40,0,0"/>
+      <TextBlock x:Name="ControlsText" Margin="48,92,48,0" Foreground="{StaticResource Second}" TextWrapping="Wrap" LineHeight="22"
+        Text="X confirms and Z goes back. Xbox-style controllers should work too, but have not been tested."/>
+      <Grid x:Name="KeyGrid" Margin="48,164,48,0" VerticalAlignment="Top"/>
+    </Grid>
+    <Grid Grid.Row="1" Margin="48,0">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Button x:Name="Play" Style="{StaticResource Main}" Content="Play" Width="152" Height="52" FontSize="20"/>
+        <StackPanel Margin="24,0,0,0" VerticalAlignment="Center">
+          <CheckBox x:Name="Full" Content="Start in fullscreen" FontSize="15" VerticalContentAlignment="Center" FocusVisualStyle="{StaticResource Focus}" Foreground="{StaticResource Ink}"/>
+          <TextBlock x:Name="PlayNote" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,6,0,0"/>
+        </StackPanel>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <Button x:Name="ShowControls" Style="{StaticResource Text}" Content="Controls"/>
+        <Button x:Name="OpenSaves" Style="{StaticResource Text}" Content="Save folder" Margin="24,0,0,0"/>
+        <Button x:Name="Shortcut" Style="{StaticResource Text}" Content="Desktop shortcut" Margin="24,0,0,0"/>
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Grid>

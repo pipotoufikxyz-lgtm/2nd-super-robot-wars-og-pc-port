@@ -15,6 +15,16 @@ game or firmware bytes stay out of git. Paths such as `..\work` and `logs\` are 
 
 ## Rebuild
 
+`setup\setup.py` does everything from the game copy on, see the main README; `--until <step>` stops early, `--keep` leaves the build files.
+By hand, with Visual Studio 2022 Build Tools, LLVM, CMake, Ninja and Python 3, the files go next to `port`:
+
+    disc\ disc_en\                  the game copy, and the same with the translated files
+    work\EBOOT.elf                  the decrypted program (RPCS3: Utilities, Decrypt PS3 Binaries)
+    work\en\EBOOT_en.elf            the translated program (og2-translation, build_eboot.py)
+    ext\rpcs3\                      RPCS3 with its FFmpeg DLLs and the installed firmware (portable\dev_flash)
+
+`game\build.cmd` then builds srwog2.exe and Play.exe. They run from any folder with a `game.ini` (see game.ini.example).
+
 `python game\prepare.py` runs steps 1 to 4 for the English program. The steps by hand (Japanese program):
 
 1. PPU: `python ps3recomp\tools\ppu_lifter.py ..\work\EBOOT.elf --functions game\out\functions_all.json --hle-stubs game\out\EBOOT.imports.json --code-end 0xC3DF64 --chunks 96 -j 10 -o game\recompiled`
