@@ -1,4 +1,4 @@
-"""setup.py --game <folder or .iso> --base <install folder>: from your own game copy to a playable PC version.
+"""setup.py --game <folder, .iso or .zip> --base <install folder>: from your own game copy to a playable PC version.
 
 The launcher runs this. It works without administrator rights, writes only inside the install folder and never changes
 the game copy. Every finished step leaves a stamp in <base>/state, so an interrupted run continues where it stopped.
@@ -66,10 +66,10 @@ def sha(path):
 # ---------------------------------------------------------------- the player's game copy
 
 class Iso:
-    """Reads a decrypted PS3 disc image (ISO 9660, Joliet names)."""
+    """Reads a decrypted PS3 disc image (ISO 9660, Joliet names), also straight out of a .zip."""
 
-    def __init__(self, path):
-        self.f = open(path, "rb")
+    def __init__(self, f):
+        self.f = f
         self.files = {}
         for lba in range(16, 64):
             d = self.at(lba, 2048)
@@ -108,6 +108,9 @@ class Iso:
     def head(self, name, n):
         return self.at(self.files[name][0][0], n)
 
+    def order(self, name):  # reading forward only keeps a .zip fast
+        return self.files[name][0][0]
+
     def copy(self, name, dst, moved):
         with open(dst + ".part", "wb") as w:
             for ext, left in self.files[name]:
@@ -120,6 +123,44 @@ class Iso:
                     left -= len(b)
                     moved(len(b))
         os.replace(dst + ".part", dst)
+
+
+class Zipped:
+    """A .zip that holds the game folder itself."""
+
+    def __init__(self, z, top):
+        self.z, self.files = z, {i.filename[len(top):]: i for i in z.infolist() if i.filename.startswith(top) and not i.is_dir()}
+
+    def size(self, name):
+        return self.files[name].file_size if name in self.files else 0
+
+    def head(self, name, n):
+        with self.z.open(self.files[name]) as f:
+            return f.read(n)
+
+    def order(self, name):
+        return self.files[name].header_offset
+
+    def copy(self, name, dst, moved):
+        with self.z.open(self.files[name]) as r, open(dst + ".part", "wb") as w:
+            while b := r.read(8 << 20):
+                w.write(b)
+                moved(len(b))
+        os.replace(dst + ".part", dst)
+
+
+def from_zip(path):
+    try:
+        z = zipfile.ZipFile(path)
+    except zipfile.BadZipFile:
+        raise Stop("This .zip file is damaged or incomplete.")
+    for i in z.infolist():
+        if i.filename.replace("\\", "/").endswith("PS3_GAME/USRDIR/EBOOT.BIN"):
+            return Zipped(z, i.filename[:-len("PS3_GAME/USRDIR/EBOOT.BIN")])
+    iso = [i for i in z.infolist() if i.filename.lower().endswith(".iso")]
+    if not iso:
+        raise Stop("There is no PS3 game in this .zip file.")
+    return Iso(z.open(max(iso, key=lambda i: i.file_size)))
 
 
 class Folder:
@@ -148,6 +189,9 @@ class Folder:
         with open(self.files[name], "rb") as f:
             return f.read(n)
 
+    def order(self, name):
+        return 0
+
     def copy(self, name, dst, moved):
         with open(self.files[name], "rb") as r, open(dst + ".part", "wb") as w:
             while b := r.read(8 << 20):
@@ -158,9 +202,9 @@ class Folder:
 
 def open_game(path):
     if os.path.isfile(path):
-        if not path.lower().endswith(".iso"):
-            raise Stop("Choose the folder that contains PS3_GAME, or an .iso file.")
-        g = Iso(path)
+        if not path.lower().endswith((".iso", ".zip")):
+            raise Stop("Choose the folder that contains PS3_GAME, or an .iso or .zip file.")
+        g = from_zip(path) if path.lower().endswith(".zip") else Iso(open(path, "rb"))
     elif os.path.isdir(path):
         g = Folder(path)
     else:
@@ -269,6 +313,7 @@ def step_copy():
             todo.append((name, DISC if name.endswith((".psarc.sdat", "EBOOT.BIN")) else EN))
     if "PS3_UPDATE/PS3UPDAT.PUP" in GAME.files:
         todo.append(("PS3_UPDATE/PS3UPDAT.PUP", DISC))
+    todo.sort(key=lambda t: GAME.order(t[0]))
     total, done = sum(GAME.size(n) for n, _ in todo), [0]
 
     def moved(n):

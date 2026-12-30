@@ -7,6 +7,7 @@
 #include <windows.h>
 #include <shellapi.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <wchar.h>
 
 static WCHAR here[MAX_PATH], root[MAX_PATH], tmp[4 * MAX_PATH];

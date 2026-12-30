@@ -99,6 +99,7 @@ class App
     static void Main(string[] a)
     {
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12 | (SecurityProtocolType)12288;
+        RenderOptions.ProcessRenderMode = RenderMode.SoftwareOnly; // a still page needs no graphics card
         var app = new App();
         if (a.Length > 2 && a[0] == "--picture") { app.Picture(a[1], a[2], a.Length > 3 ? a[3] : ""); return; }
         bool first; using (new Mutex(true, "Local\\OG2Launcher", out first))
@@ -124,7 +125,7 @@ class App
         disc = new Disc { Width = 440, Height = 440 }; F<Canvas>("DiscHost").Children.Add(disc);
 
         F<Button>("PickFolder").Click += delegate { var p = Dialog(true, null); if (p != null) Chosen(p); };
-        F<Button>("PickIso").Click += delegate { var p = Dialog(false, "PS3 disc image|*.iso"); if (p != null) Chosen(p); };
+        F<Button>("PickIso").Click += delegate { var p = Dialog(false, "PS3 disc image|*.iso;*.zip"); if (p != null) Chosen(p); };
         F<Button>("ChangeBase").Click += delegate { var p = Dialog(true, null); if (p != null) { ownBase = true; SetBase(Path.GetFileName(p) == "OG2-PC" ? p : Path.Combine(p, "OG2-PC")); } };
         F<Hyperlink>("Licence").Click += delegate { Open("https://visualstudio.microsoft.com/license-terms/vs2022-ga-diagnosticbuildtools/"); };
         F<Button>("Pause").Click += delegate { Pause(); };
@@ -273,14 +274,14 @@ class App
     void Chosen(string p)
     {
         // a quick look here, so a wrong folder is answered at once; setup.py checks everything again
-        string found = File.Exists(p) && p.EndsWith(".iso", StringComparison.OrdinalIgnoreCase) ? p : null;
+        string found = File.Exists(p) && (p.EndsWith(".iso", StringComparison.OrdinalIgnoreCase) || p.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) ? p : null;
         if (found == null && Directory.Exists(p))
         {
             var up = Path.GetDirectoryName(p); var tries = new List<string> { p, up, up == null ? null : Path.GetDirectoryName(up) };
             try { tries.AddRange(Directory.GetDirectories(p)); } catch (Exception) { }
             foreach (var t in tries) if (t != null && File.Exists(Path.Combine(t, "PS3_GAME", "USRDIR", "EBOOT.BIN"))) { found = t; break; }
         }
-        if (found == null) { ChooseError("No PS3 game was found there. Choose the folder that contains PS3_GAME, or an .iso file."); return; }
+        if (found == null) { ChooseError("No PS3 game was found there. Choose the folder that contains PS3_GAME, or an .iso or .zip file."); return; }
         if (!ownBase) SetBase(DefaultBase(found));
         if (baseDir.Length > 70 || baseDir.Any(c => c > 126)) { ChooseError("The install folder needs a short path with plain letters only, like D:\\Games\\OG2-PC. Use Change to pick another."); return; }
         ChooseError(""); game = found;
@@ -456,7 +457,7 @@ class App
     void Picture(string page, string file, string dir)
     {
         Build(); baseDir = dir != "" ? dir : "D:\\Games\\OG2-PC"; ownBase = true;
-        if (page == "choose" || page == "wrong") { Show("Choose"); if (page == "wrong") ChooseError("No PS3 game was found there. Choose the folder that contains PS3_GAME, or an .iso file."); F<TextBlock>("SpaceText").Text = "Needs 25 GB, 212 GB free"; }
+        if (page == "choose" || page == "wrong") { Show("Choose"); if (page == "wrong") ChooseError("No PS3 game was found there. Choose the folder that contains PS3_GAME, or an .iso or .zip file."); F<TextBlock>("SpaceText").Text = "Needs 25 GB, 212 GB free"; }
         else if (page == "play" || page == "keys") { Show("PlayPage"); if (page == "keys") F<Grid>("Controls").Visibility = Visibility.Visible; }
         else
         {

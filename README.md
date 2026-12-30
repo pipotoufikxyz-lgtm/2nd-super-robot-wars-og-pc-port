@@ -16,7 +16,7 @@ This is an unofficial fan project, not connected to Bandai Namco, Banpresto, B.B
 ## Play
 
 1. Download **OG2 Launcher.exe** from the [latest release](https://github.com/pipotoufikxyz-lgtm/2nd-super-robot-wars-og-pc-port/releases/latest).
-2. Choose your game copy: the folder that contains `PS3_GAME`, or an `.iso`.
+2. Choose your game copy: the folder that contains `PS3_GAME`, or the disc as an `.iso` or `.zip`.
 3. Wait for setup to finish, then press Play.
 
 ![The launcher during setup](docs/launcher-setup.png)
