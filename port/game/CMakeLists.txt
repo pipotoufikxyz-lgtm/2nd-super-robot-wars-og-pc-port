@@ -185,6 +185,7 @@ add_executable(${PROJECT_NAME}
     stubs.cpp
     port_extension.cpp
     cpu_check.c
+    fma.c
     ${PS3RECOMP_SCAFFOLD}
     ${HLE_NID_TABLE}
     ${RECOMP_SOURCES}

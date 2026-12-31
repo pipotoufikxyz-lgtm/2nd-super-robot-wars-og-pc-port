@@ -21,20 +21,20 @@ This is an unofficial fan project, not connected to Bandai Namco, Banpresto, B.B
 
 ![The launcher during setup](docs/launcher-setup.png)
 
-The launcher gets its tools, puts in the English text, builds the PC program and removes the tools again. @@TIME@@ You can pause it or close it at any time, and it continues where it stopped.
+The launcher gets its tools, puts in the English text, builds the PC program and removes the tools again. Setup took 20 minutes on a Ryzen 7 5700X (8 cores) with a fast connection. Fewer cores or a slower connection take longer. You can pause it or close it at any time, and it continues where it stopped.
 
 Good to know:
 
 - Your game copy is only read, never changed. It must be a decrypted, unmodified dump of disc BLJS10133, like the ones RPCS3 plays.
 - Everything goes into one folder, `Games\OG2-PC` unless you choose another. To uninstall, delete it.
-- @@SPACE@@
+- Keep 20 GB free. The finished game takes about 16 GB, including the game data that the first start installs.
 - No administrator rights are needed. The tools come from their official sources and are checked before use: a C++ compiler, Microsoft's C++ and Windows build files, CMake, Ninja, Python, RPCS3 and the translation.
 - RPCS3 is used only to open the game program and the PS3 system software on your disc. The game itself runs without it.
 - The launcher is not signed, so Windows may show a warning the first time.
 
 ## Upgrades
 
-- **About 60 fps.** 58.8 fps on average in a 70-second battle recording and 59.8 fps on the map. In the battle, 5 of 69 seconds fell below 59 fps, and the longest single hitch was 0.3 s. Measured on a Ryzen 7 5700X with an RTX 3070. This is the game's own pace, not an unlocked frame rate, and the movies stay at their original 30 fps.
+- **About 60 fps.** 59.4 fps on average in a 75-second battle and 59.9 fps on the map. In the battle, 5 of 74 seconds fell below 59 fps, and the longest single hitch was 0.3 s. Measured on a Ryzen 7 5700X with an RTX 3070. This is the game's own pace, not an unlocked frame rate, and the movies stay at their original 30 fps.
 - **Correct speed.** The display clock runs at 59.94 Hz. The toolkit's 62.5 Hz made the game 4% too fast.
 - **English** through the fan translation [og2-translation](https://github.com/srwogs2ndeng/og2-translation).
 - **Window or fullscreen**, switched with F11 or Alt+Enter. The window can be resized and keeps the picture's shape. It opens at 1280x720.
@@ -73,7 +73,7 @@ X confirms and Z goes back, because the game uses the Japanese button layout. On
 
 ## Requirements
 
-- 64-bit Windows 10 or 11, a Direct3D 12 graphics card and a processor with AVX2
+- 64-bit Windows 10 or 11, a Direct3D 12 graphics card and a processor with AVX2 and FMA (Intel from 2013, AMD from 2015)
 - Your own copy of BLJS10133
 - An internet connection for setup
 

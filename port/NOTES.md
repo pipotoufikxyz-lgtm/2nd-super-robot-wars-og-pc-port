@@ -48,7 +48,9 @@ By hand, with Visual Studio 2022 Build Tools, LLVM, CMake, Ninja and Python 3, t
 - MultiStream and the ATRAC3 decoder are compiled with AVX2 (not FMA), so the
   program needs a CPU with AVX2.
 
-- `cpu_check.c`: stops with a message on a CPU without AVX2 (`CPU_CHECK_FAIL=1` tests it).
+- `cpu_check.c`: stops with a message on a CPU without AVX2 and FMA (`CPU_CHECK_FAIL=1` tests it).
+- `fma.c`: `fma` and `fmaf` as the processor's own instruction. The static C library that setup downloads (SDK 10.0.26100) has a
+  software `fma`, 10 ns instead of 3, and the lifted code calls it for every fmadd: the map ran at 44 fps instead of 60.
 - Display clock: 59.94 Hz (was 62.5 Hz in the toolkit, 4% too fast).
 - `ppu_poll_wait`: the lifter marks loops that only reread one word (one in this
   game, 0xB5C1B8); the thread sleeps until the next graphics report or 1 ms.
@@ -84,7 +86,7 @@ Diagnostics: `RSX_CAP*`, `RSX_FRAMELOG`, `RSX_SKIPCYCLE`, `CELLMARK_DUMP_DENSE`,
 
 ## State on 2026-12-31
 
-Builds are numbered; b64 (English) is the state of this repository.
+Builds are numbered; b64 (English) is the state of this repository, apart from `fma.c`.
 Players start `Play.exe` (game\launcher.c) next to srwog2.exe. It reads the game files from the folder in game.ini, root=.
 b49 is the Japanese program (default --elf/--disc); b56 and b58 are older English builds.
 English lift: as for Japanese with ..\work\en\EBOOT_en.elf, game\out\functions_en.json, `--code-end 0xC45D18`
@@ -101,7 +103,7 @@ Sound (b59 to b64), measured from recordings, not by ear:
 - Block-edge jumps in a battle recording: 1064 (b58) to 124, the level of the mid-block control (135).
 - 146 samples of 57 s of battle reach full scale and are clipped, in runs of up to 6 samples. Left as it is.
 - Rear channels are mixed at 0.5 (RPCS3: 0.707); not compared with a console.
-Speed in battle, normal priority, no recordings: 58.83 fps over 69.6 s, 5 of 69 seconds below 59, longest frame 314 ms.
+Speed in battle, normal priority, built by setup.py: 59.37 fps over 75 s, 5 of 74 seconds below 59, longest frame 270 ms; map 59.93 fps.
 
 Tools: `run.py --normal` (normal priority); `--set AUDIO_RATE=1` (rate, late blocks, longest step of the sound thread),
 `--set AUDIO_WAV=<file>` (mix), `--set AUDIO_WAV_PORTS=<prefix>` (each port), `--set SPU_INTERP_IMG=<id>` (one SPU image interpreted);

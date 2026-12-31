@@ -148,7 +148,8 @@ class App
             var g = F<Grid>("Controls"); bool on = g.Visibility != Visibility.Visible;
             g.Visibility = on ? Visibility.Visible : Visibility.Collapsed; F<Button>("ShowControls").Content = on ? "Close controls" : "Controls";
         };
-        F<CheckBox>("Full").Click += delegate { WritePrivateProfileString("video", "fullscreen", F<CheckBox>("Full").IsChecked == true ? "1" : "0", Ini); };
+        RoutedEventHandler full = delegate { WritePrivateProfileString("video", "fullscreen", F<CheckBox>("Full").IsChecked == true ? "1" : "0", Ini); };
+        F<CheckBox>("Full").Checked += full; F<CheckBox>("Full").Unchecked += full;
         root.DragEnter += (o, e) => { disc.Hot = Dropped(e) != null; disc.InvalidateVisual(); };
         root.DragLeave += (o, e) => { disc.Hot = false; disc.InvalidateVisual(); };
         root.DragOver += (o, e) => { e.Effects = Dropped(e) != null ? DragDropEffects.Copy : DragDropEffects.None; e.Handled = true; };
@@ -247,7 +248,7 @@ class App
 
     static string DefaultBase(string game)
     {
-        const long need = 25L << 30; DriveInfo best = null;
+        const long need = 20L << 30; DriveInfo best = null;
         foreach (var d in DriveInfo.GetDrives())
         {
             try
@@ -265,8 +266,8 @@ class App
     void SetBase(string p)
     {
         baseDir = p; F<TextBlock>("BaseText").Text = "Installs to " + p;
-        try { F<TextBlock>("SpaceText").Text = string.Format("Needs 25 GB, {0:0} GB free", new DriveInfo(Path.GetPathRoot(p)).AvailableFreeSpace / 1073741824.0); }
-        catch (Exception) { F<TextBlock>("SpaceText").Text = "Needs 25 GB"; }
+        try { F<TextBlock>("SpaceText").Text = string.Format("Needs 20 GB, {0:0} GB free", new DriveInfo(Path.GetPathRoot(p)).AvailableFreeSpace / 1073741824.0); }
+        catch (Exception) { F<TextBlock>("SpaceText").Text = "Needs 20 GB"; }
     }
 
     void ChooseError(string t) { var e = F<TextBlock>("ChooseError"); e.Text = t; e.Visibility = t == "" ? Visibility.Collapsed : Visibility.Visible; }
@@ -457,11 +458,11 @@ class App
     void Picture(string page, string file, string dir)
     {
         Build(); baseDir = dir != "" ? dir : "D:\\Games\\OG2-PC"; ownBase = true;
-        if (page == "choose" || page == "wrong") { Show("Choose"); if (page == "wrong") ChooseError("No PS3 game was found there. Choose the folder that contains PS3_GAME, or an .iso or .zip file."); F<TextBlock>("SpaceText").Text = "Needs 25 GB, 212 GB free"; }
+        if (page == "choose" || page == "wrong") { Show("Choose"); if (page == "wrong") ChooseError("No PS3 game was found there. Choose the folder that contains PS3_GAME, or an .iso or .zip file."); F<TextBlock>("SpaceText").Text = "Needs 20 GB, 212 GB free"; }
         else if (page == "play" || page == "keys") { Show("PlayPage"); if (page == "keys") F<Grid>("Controls").Visibility = Visibility.Visible; }
         else
         {
-            Show("Setup"); step = page == "start" ? 0 : page == "translate" ? 3 : 5; stepPct = page == "start" ? 0 : .46; stepStart = DateTime.UtcNow.AddMinutes(-9); Buttons(true, false); Progress();
+            Show("Setup"); step = page == "start" ? 0 : page == "translate" ? 3 : 5; stepPct = page == "start" ? 0 : .46; stepStart = DateTime.UtcNow.AddMinutes(-3.3); Buttons(true, false); Progress();
             if (page == "failed") Failed("A download failed (rpcs3.7z). Check the internet connection, then continue.");
             var v = disc.Value; disc.BeginAnimation(Disc.ValueProperty, null);
             disc.Value = Math.Max(.004, (StepInfo.Take(step).Sum(s => D(s[3])) + D(StepInfo[step][3]) * stepPct) / StepInfo.Sum(s => D(s[3])));
